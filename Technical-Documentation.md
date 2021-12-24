@@ -46,10 +46,43 @@ I initially planned on building a closer replica to OSU. To use an mp3 player to
 corresponding OSU! Mania 4k file to play the game. I struggled a lot to get the mp3 player to work with the
 other components. There was a constant buzzing noise I could not get rid of. From my research, I concluded
 that the Arduino doesn't have enough power for Display, Matrix & MP3 player. I thought about it some more
-when I got the idea of using another Arduino for the extra components, but the rand into issues on the software
+when I got the idea of using another Arduino for the extra components, but then ran into issues on the software
 side and dropped the idea altogether. 
 
 ## Software
+
+The code is split into multiple header files containing classes, generation functions, or globals;
+Individual components which provided input have their dedicated class that only exposes the necessary
+functionality (Button, Button Grop, Joystick);
+
+#### MasterClass
+
+This one hides the logic for almost everything but the game. That includes the LCD start animation, all the,
+menu logic, saving and loading data from EEPROM, settings and high score logic.
+
+There are a few main functions, which when orchestrated make the menu work.
+`switchMenu` handles joystick button presses and changes the menu accordingly. It's basically
+a big if / switch statement which dictates where you'll go next from a state once the button is pressed;
+`updateCursor` handles joystick axis input and moves the cursor accordingly. If I hold up, I move up.
+ If I hold down I move down.
+`showMenuSections` shows a paginated view of the current section. A right arrow indicated the item I'm 
+on right now, and up & down arrows on the right let you know if you can go up and down. The pagination logic
+is a bit tricky. If you stay on the same page while moving up & down, the page will not scroll. But if a move
+would take the cursor out of the page, the page is scrolled in the corresponding direction to account for the change.
+
+The menu contains the **Settings** section where you can control:
+* Player Name: Based on a system similar to the one which I implemented in a past homework. You've got a fixed number
+  of letters to work with (6 in this case). you can move left / right to change which position to modify and 
+  up / down to change the actual letter. Symbols cycle [a-zA-Z<space>-a...].
+* difficulty, MatBrightness, Contrast: All use the same function which basically draws a horizontal slider, the
+  amount of which maps to the corresponding settings range. This function is cool because it accepts another function
+  as the parameter which is meant to update the corresponding setting. For example to display the contrast subsection
+  and update it in case it changes, I just call `sliderMenu(settings.contrast, MAX_CONTRAST_BLOCK_COUNT, &setContrast);`
+* high score reset: just resets a local buffer containing the high score values and names and updates the EEPROM
+
+The highscore section contains top three scores obtained by playing the game. Whenever a game ends the score obtained
+is compared to the others. If there is a change the local buffer is updated, the eeprom is updated and the corresponding
+menu section is updated to match the new values.
 
 ## File format on the SDCard
 
