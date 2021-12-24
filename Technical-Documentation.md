@@ -5,6 +5,8 @@ If you're curious about the thought process behind this build, the design choice
 You'll find info about:
 * 🔗 **[Hardware](#hardware)**
 * 🔗 **[Software](#software)**
+* 🔗 **[Song structure](#file-format-on-the-sdcard)**
+* 🔗 **[Challenges](#challenges)**
 
 ## Hardware
 
@@ -114,3 +116,8 @@ ex:
 659 16 // ->  E5 with duration of 1/16 * whole note
 494 8 // -> B4 with duration of 1/8 * whole note
 494 -8 // -> B4 with duration of 1/8 * 3/2 * whole note
+
+## Challenges
+
+There were a few pieces of code to which I dedicated quite a bit of thinking, but those were not the main issues. The platform is very
+restrictive having only 2Kb of SRAM. I had to come up with questionable coding style decisions, sacrificing performance (although, in a non-noticeable manner) and playing around allocation and deallocation of memory in order to have **enough** so everything keeps working. For example, I created a function that loads (basically regenerates it) the current menuSection thus using memory only for one instead of 5 of them. I used code blocks to force faster deallocation of memory, as well as many other optimizations. Despite this, while running, I'm probably (intuitively from the way it behaved before and after a few minor changes) using 95%+ of the memory.
