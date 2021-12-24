@@ -112,7 +112,7 @@ the note (frequency, or whatever it is that which we give to the tone function).
 tells you if it's a full note, a quarter, a pause, etc. Using tempo we can find the duration of the full note, which we can divide to find 
 the duration of every other note and thus how long the falling bar corresponding to it will be. Negative dividers mark a dotted note (they make the duration 1.5 times longer). This structure, as well as the songs, are inspired by [Arduino Songs](https://dragaosemchama.com/en/2019/02/songs-for-arduino/).
 
-ex:
+ex:  
 659 16 // ->  E5 with duration of 1/16 * whole note  
 494 8 // -> B4 with duration of 1/8 * whole note  
 494 -8 // -> B4 with duration of 1/8 * 3/2 * whole note  
