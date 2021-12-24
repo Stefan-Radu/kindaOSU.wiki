@@ -84,5 +84,33 @@ The highscore section contains top three scores obtained by playing the game. Wh
 is compared to the others. If there is a change the local buffer is updated, the eeprom is updated and the corresponding
 menu section is updated to match the new values.
 
+#### Game
+
+The game class handles everything related to the game. There are two main modes you can play the game.
+
+In `Survival` (which is the POC of the game basically) there are randomly falling pieces and you are rewarded for hitting
+the button corresponding to the column the piece is falling on right when it reaches the bottom. When hitting at least a button
+a sound is played, base on which combination of buttons you pressed It works by randomly, but according to some fine-tuned
+coefficients, generating a new row on the matrix (at the top) and then scrolling everything down. At each step the button
+states are updated. At a fixed interval we check for hits & misses and update the score and lives accordingly. The difficulty
+increases as time passes (more pieces appear, lives recover harder and are lost more easily). In the end, you lose when you're 
+out of lives.
+
+In `Song Mode`, you start by picking a song. This is similar to `Survival`, with a few key differences. The bars don't appear 
+randomly, but are based on a song and follow its rhythm. There and **4 songs** in total. Their details are stored on an SDcard.
+The *slave* sends buffers of data (containing at most 7 notes and their durations) to the *master*. The master then interprets them
+and generates the map accordingly. The game plays the same as in survival: you have to hit the falling bars. The cool difference is
+that if you hit the targets, you'll hear the corresponding sound, thus reproducing the entire melody if you play correctly. The 
+selected difficulty affects the tempo of the song, how fast you lost life for mistakes and how much life you get back for correct hits.
+
 ## File format on the SDCard
 
+The files stored on the sd card have a very simple format. Each note is described by a pair of integers on a line. The first describes 
+the note (frequency, or whatever it is that which we give to the tone function). The second one describes the **duration divider** which 
+tells you if it's a full note, a quarter, a pause, etc. Using tempo we can find the duration of the full note, which we can divide to find 
+the duration of every other note and thus how long the falling bar corresponding to it will be. Negative dividers mark a dotted note (they make the duration 1.5 times longer). This structure, as well as the songs, are inspired by [Arduino Songs](https://dragaosemchama.com/en/2019/02/songs-for-arduino/).
+
+ex:
+659 16 // ->  E5 with duration of 1/16 * whole note
+494 8 // -> B4 with duration of 1/8 * whole note
+494 -8 // -> B4 with duration of 1/8 * 3/2 * whole note
